@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TaskFlow — Team Task Dashboard</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div class="app">
+
+  <!-- Sidebar -->
+  <aside class="sidebar">
+    <div class="brand">
+      <span class="brand-mark">TF</span>
+      <span class="brand-name">TaskFlow</span>
+    </div>
+
+    <nav class="nav">
+      <button class="nav-item is-active" data-view="board">
+        <svg class="icon" viewBox="0 0 24 24"><path d="M4 4h6v16H4zM14 4h6v9h-6zM14 17h6v3h-6z"/></svg>
+        Board
+      </button>
+      <button class="nav-item" data-view="activity">
+        <svg class="icon" viewBox="0 0 24 24"><path d="M3 12h4l2-7 4 14 2-7h6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        Activity
+      </button>
+    </nav>
+
+    <div class="sidebar-footer">
+      <button class="theme-toggle" id="themeToggle" aria-label="Toggle dark mode">
+        <svg class="icon icon-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"/></svg>
+        <svg class="icon icon-moon" viewBox="0 0 24 24"><path d="M20 14.5A8.5 8.5 0 1 1 9.5 4a7 7 0 0 0 10.5 10.5z"/></svg>
+        <span id="themeLabel">Dark mode</span>
+      </button>
+      <div class="io-row">
+        <button class="io-btn" id="exportBtn" title="Export tasks as JSON">Export</button>
+        <label class="io-btn" for="importFile" title="Import tasks from JSON">Import</label>
+        <input type="file" id="importFile" accept="application/json" hidden>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Main -->
+  <main class="main">
+
+    <header class="topbar">
+      <div class="topbar-heading">
+        <h1>Sprint Board</h1>
+        <p class="subtle">Track work across the team in real time</p>
+      </div>
+
+      <div class="topbar-controls">
+        <div class="search">
+          <svg class="icon" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="M21 21l-4.3-4.3" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+          <input type="text" id="searchInput" placeholder="Search tasks…" autocomplete="off">
+        </div>
+
+        <select id="priorityFilter" class="select">
+          <option value="all">All priorities</option>
+          <option value="high">High</option>
+          <option value="medium">Medium</option>
+          <option value="low">Low</option>
+        </select>
+
+        <button class="btn-primary" id="addTaskBtn">
+          <svg class="icon" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>
+          New task
+        </button>
+      </div>
+    </header>
+
+    <!-- Stats -->
+    <section class="stats" id="statsRow" aria-label="Task statistics">
+      <div class="stat-card">
+        <span class="stat-label">Total tasks</span>
+        <span class="stat-value" id="statTotal">0</span>
+      </div>
+      <div class="stat-card">
+        <span class="stat-label">In progress</span>
+        <span class="stat-value" id="statProgress">0</span>
+      </div>
+      <div class="stat-card">
+        <span class="stat-label">Completed</span>
+        <span class="stat-value" id="statDone">0</span>
+      </div>
+      <div class="stat-card stat-card--warn">
+        <span class="stat-label">Overdue</span>
+        <span class="stat-value" id="statOverdue">0</span>
+      </div>
+    </section>
+
+    <!-- Board -->
+    <section class="board" id="board">
+
+      <div class="column" data-status="todo">
+        <div class="column-head">
+          <div class="column-title">
+            <span class="dot dot--todo"></span>
+            <h2>To Do</h2>
+            <span class="count" id="countTodo">0</span>
+          </div>
+          <svg class="ring" width="30" height="30" viewBox="0 0 36 36" data-ring="todo">
+            <circle class="ring-track" cx="18" cy="18" r="15.5"></circle>
+            <circle class="ring-fill" cx="18" cy="18" r="15.5"></circle>
+          </svg>
+        </div>
+        <div class="cards" id="col-todo" data-status="todo"></div>
+      </div>
+
+      <div class="column" data-status="progress">
+        <div class="column-head">
+          <div class="column-title">
+            <span class="dot dot--progress"></span>
+            <h2>In Progress</h2>
+            <span class="count" id="countProgress">0</span>
+          </div>
+          <svg class="ring" width="30" height="30" viewBox="0 0 36 36" data-ring="progress">
+            <circle class="ring-track" cx="18" cy="18" r="15.5"></circle>
+            <circle class="ring-fill" cx="18" cy="18" r="15.5"></circle>
+          </svg>
+        </div>
+        <div class="cards" id="col-progress" data-status="progress"></div>
+      </div>
+
+      <div class="column" data-status="done">
+        <div class="column-head">
+          <div class="column-title">
+            <span class="dot dot--done"></span>
+            <h2>Done</h2>
+            <span class="count" id="countDone">0</span>
+          </div>
+          <svg class="ring" width="30" height="30" viewBox="0 0 36 36" data-ring="done">
+            <circle class="ring-track" cx="18" cy="18" r="15.5"></circle>
+            <circle class="ring-fill" cx="18" cy="18" r="15.5"></circle>
+          </svg>
+        </div>
+        <div class="cards" id="col-done" data-status="done"></div>
+      </div>
+
+    </section>
+
+  </main>
+</div>
+
+<!-- Task modal -->
+<div class="modal-overlay" id="modalOverlay">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal-head">
+      <h3 id="modalTitle">New task</h3>
+      <button class="icon-btn" id="closeModal" aria-label="Close">
+        <svg class="icon" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+      </button>
+    </div>
+
+    <form id="taskForm">
+      <input type="hidden" id="taskId">
+
+      <label class="field">
+        <span>Title</span>
+        <input type="text" id="taskTitle" required maxlength="80" placeholder="e.g. Migrate auth service to OAuth2">
+      </label>
+
+      <label class="field">
+        <span>Description</span>
+        <textarea id="taskDesc" rows="3" maxlength="280" placeholder="Optional details…"></textarea>
+      </label>
+
+      <div class="field-row">
+        <label class="field">
+          <span>Priority</span>
+          <select id="taskPriority">
+            <option value="low">Low</option>
+            <option value="medium" selected>Medium</option>
+            <option value="high">High</option>
+          </select>
+        </label>
+
+        <label class="field">
+          <span>Status</span>
+          <select id="taskStatus">
+            <option value="todo">To Do</option>
+            <option value="progress">In Progress</option>
+            <option value="done">Done</option>
+          </select>
+        </label>
+      </div>
+
+      <div class="field-row">
+        <label class="field">
+          <span>Assignee</span>
+          <input type="text" id="taskAssignee" maxlength="24" placeholder="e.g. R. Patel">
+        </label>
+
+        <label class="field">
+          <span>Due date</span>
+          <input type="date" id="taskDue">
+        </label>
+      </div>
+
+      <div class="modal-actions">
+        <button type="button" class="btn-danger" id="deleteTaskBtn" hidden>Delete</button>
+        <div class="modal-actions-right">
+          <button type="button" class="btn-ghost" id="cancelModal">Cancel</button>
+          <button type="submit" class="btn-primary">Save task</button>
+        </div>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script src="script.js"></script>
+</body>
+</html>
